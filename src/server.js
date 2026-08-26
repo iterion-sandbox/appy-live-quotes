@@ -1,10 +1,17 @@
 import { createServer as createHttpServer } from 'node:http'
 
+import { aboutPayload, renderAboutHtml } from './about.js'
 import { APP_NAME } from './app-info.js'
+import { resolveBuildDate } from './build-info.js'
 import { escapeHtml, page } from './html.js'
 
 const HTML = 'text/html; charset=utf-8'
+const JSON_TYPE = 'application/json; charset=utf-8'
 const TEXT = 'text/plain; charset=utf-8'
+
+// Resolved once at startup: the build date cannot change while we run, and the
+// git fallback would otherwise spawn a subprocess on every request.
+const buildDate = resolveBuildDate()
 
 function html(status, body) {
   return { status, headers: { 'content-type': HTML }, body }
@@ -13,14 +20,32 @@ function html(status, body) {
 function index() {
   return html(
     200,
-    `<h1>${escapeHtml(APP_NAME)}</h1>
-<p>Live quotes, served by the Node.js standard library.</p>`,
+    page({
+      title: APP_NAME,
+      body: `<h1>${escapeHtml(APP_NAME)}</h1>
+<p>Live quotes, served by the Node.js standard library.</p>
+<p><a href="/about">About this app</a></p>`,
+    }),
   )
+}
+
+function about() {
+  return html(200, renderAboutHtml(aboutPayload({ buildDate })))
+}
+
+function aboutJson() {
+  return {
+    status: 200,
+    headers: { 'content-type': JSON_TYPE },
+    body: `${JSON.stringify(aboutPayload({ buildDate }), null, 2)}\n`,
+  }
 }
 
 /** path -> handler. Handlers return { status, headers, body }. */
 export const routes = {
   '/': index,
+  '/about': about,
+  '/about.json': aboutJson,
 }
 
 /**
