@@ -1,0 +1,4 @@
+node_modules/
+
+# Written by `npm run build`; regenerated per build, never committed.
+build-info.json

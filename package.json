@@ -1,0 +1,15 @@
+{
+  "name": "appy-live-quotes",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A tiny live-quotes app served by the Node.js standard library, with no runtime dependencies.",
+  "type": "module",
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node src/main.js",
+    "test": "node --test \"test/**/*.test.js\""
+  }
+}

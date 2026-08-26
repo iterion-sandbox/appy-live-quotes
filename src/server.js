@@ -1,0 +1,61 @@
+import { createServer as createHttpServer } from 'node:http'
+
+import { APP_NAME } from './app-info.js'
+import { escapeHtml, page } from './html.js'
+
+const HTML = 'text/html; charset=utf-8'
+const TEXT = 'text/plain; charset=utf-8'
+
+function html(status, body) {
+  return { status, headers: { 'content-type': HTML }, body }
+}
+
+function index() {
+  return html(
+    200,
+    `<h1>${escapeHtml(APP_NAME)}</h1>
+<p>Live quotes, served by the Node.js standard library.</p>`,
+  )
+}
+
+/** path -> handler. Handlers return { status, headers, body }. */
+export const routes = {
+  '/': index,
+}
+
+/**
+ * Resolve a request to a response, independent of any socket — this is the
+ * seam the unit tests drive, so no test needs to bind a port.
+ */
+export function handleRequest({ method = 'GET', url = '/' } = {}) {
+  const path = normalizePath(url)
+  const handler = routes[path]
+
+  if (!handler) {
+    return { status: 404, headers: { 'content-type': TEXT }, body: `Not found: ${path}\n` }
+  }
+  if (method !== 'GET' && method !== 'HEAD') {
+    return {
+      status: 405,
+      headers: { 'content-type': TEXT, allow: 'GET, HEAD' },
+      body: `Method not allowed: ${method}\n`,
+    }
+  }
+  return handler()
+}
+
+/** Strip the query/hash and collapse a trailing slash, so `/about?x=1` routes. */
+export function normalizePath(url) {
+  const { pathname } = new URL(url, 'http://localhost')
+  return pathname.length > 1 ? pathname.replace(/\/+$/, '') || '/' : pathname
+}
+
+/** Adapt `handleRequest` to a real `node:http` server. */
+export function createServer() {
+  return createHttpServer((req, res) => {
+    const { status, headers, body } = handleRequest(req)
+    res.writeHead(status, { ...headers, 'content-length': Buffer.byteLength(body) })
+    // HEAD must carry the headers of the GET response but no body.
+    res.end(req.method === 'HEAD' ? undefined : body)
+  })
+}
