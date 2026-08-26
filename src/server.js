@@ -54,6 +54,13 @@ export const routes = {
  */
 export function handleRequest({ method = 'GET', url = '/' } = {}) {
   const path = normalizePath(url)
+
+  // An unparseable request target must not escape as an exception: inside the
+  // node:http callback that would be an uncaught throw and kill the process.
+  if (path === null) {
+    return { status: 400, headers: { 'content-type': TEXT }, body: 'Bad request target\n' }
+  }
+
   const handler = routes[path]
 
   if (!handler) {
@@ -69,9 +76,18 @@ export function handleRequest({ method = 'GET', url = '/' } = {}) {
   return handler()
 }
 
-/** Strip the query/hash and collapse a trailing slash, so `/about?x=1` routes. */
+/**
+ * Strip the query/hash and collapse a trailing slash, so `/about?x=1` routes.
+ * Returns null for a target that is not a URL at all — clients may legally send
+ * an absolute-form target, and a broken one must not throw.
+ */
 export function normalizePath(url) {
-  const { pathname } = new URL(url, 'http://localhost')
+  let pathname
+  try {
+    ;({ pathname } = new URL(url, 'http://localhost'))
+  } catch {
+    return null
+  }
   return pathname.length > 1 ? pathname.replace(/\/+$/, '') || '/' : pathname
 }
 

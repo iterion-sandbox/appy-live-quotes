@@ -26,6 +26,16 @@ describe('handleRequest', () => {
   it('allows HEAD', () => {
     assert.equal(handleRequest({ method: 'HEAD', url: '/' }).status, 200)
   })
+
+  it('400s an unparseable request target instead of throwing', () => {
+    // A client may send an absolute-form target; a broken one must not escape
+    // as an exception, which inside the http callback would crash the process.
+    assert.equal(handleRequest({ method: 'GET', url: 'http://[' }).status, 400)
+  })
+
+  it('routes an absolute-form request target by its path', () => {
+    assert.equal(handleRequest({ method: 'GET', url: 'http://example.com/about' }).status, 200)
+  })
 })
 
 describe('normalizePath', () => {
@@ -36,6 +46,10 @@ describe('normalizePath', () => {
   it('drops a trailing slash but keeps the root', () => {
     assert.equal(normalizePath('/thing/'), '/thing')
     assert.equal(normalizePath('/'), '/')
+  })
+
+  it('returns null rather than throwing on an unparseable target', () => {
+    assert.equal(normalizePath('http://['), null)
   })
 })
 
