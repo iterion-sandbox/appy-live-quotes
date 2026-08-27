@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { pathToFileURL } from 'node:url';
+
 import { loadQuotes } from './quotes.js';
 import { computeStats, formatStats } from './stats.js';
 
@@ -42,7 +44,13 @@ export function render(argv, quotes) {
   return [...quotes.map(formatQuote), '', statsSection].join('\n');
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// pathToFileURL rather than `file://${argv[1]}`: the naive form fails to match
+// whenever the path needs escaping (spaces, non-ASCII), silently printing
+// nothing instead of running.
+const invokedDirectly =
+  process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href;
+
+if (invokedDirectly) {
   try {
     console.log(render(process.argv.slice(2), loadQuotes()));
   } catch (error) {
