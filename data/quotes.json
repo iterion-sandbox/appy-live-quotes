@@ -1,0 +1,30 @@
+[
+  {
+    "text": "Simplicity is the soul of efficiency.",
+    "author": "Austin Freeman"
+  },
+  {
+    "text": "Programs must be written for people to read, and only incidentally for machines to execute.",
+    "author": "Harold Abelson"
+  },
+  {
+    "text": "Make it work, make it right, make it fast.",
+    "author": "Kent Beck"
+  },
+  {
+    "text": "The most damaging phrase in the language is: it's always been done that way.",
+    "author": "Grace Hopper"
+  },
+  {
+    "text": "Talk is cheap. Show me the code.",
+    "author": "Linus Torvalds"
+  },
+  {
+    "text": "Premature optimization is the root of all evil.",
+    "author": "Donald Knuth"
+  },
+  {
+    "text": "Deleted code is debugged code.",
+    "author": "Jeff Sickel"
+  }
+]

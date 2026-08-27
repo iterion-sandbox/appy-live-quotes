@@ -1,0 +1,18 @@
+{
+  "name": "appy-live-quotes",
+  "version": "0.1.0",
+  "description": "A tiny, dependency-free quotes app.",
+  "type": "module",
+  "bin": {
+    "appy-live-quotes": "./src/cli.js"
+  },
+  "scripts": {
+    "start": "node src/cli.js",
+    "test": "node --test \"test/**/*.test.js\""
+  },
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  }
+}
