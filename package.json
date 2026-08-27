@@ -8,7 +8,7 @@
   },
   "scripts": {
     "start": "node src/cli.js",
-    "test": "node --test \"test/**/*.test.js\""
+    "test": "node --test"
   },
   "license": "MIT",
   "private": true,
